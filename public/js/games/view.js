@@ -15,12 +15,14 @@ import { dayShortP, yearOf, dayLongP, expansionsText, safeTiLink, safeMiltyLink,
 import { renderForm } from "./form.js";
 import { renderAdmin, renderHistory } from "./admin.js";
 import { renderClaim } from "./claim.js";
+import { renderDay, renderSavedDay, savedDayFor, forgetDay, gameToday, dayHref } from "./day.js";
 
 // ── Dispatch ───────────────────────────────────────────────────────────────
 
 // Routes under /games/<id>; the id is the first capture group.
 const GAME_ROUTES = [
   [/^\/(\d{1,12})$/, (env, id) => renderGame(env, id)],
+  [/^\/(\d{1,12})\/day$/, (env, id) => guard(env, () => renderDay(env, id))],
   [/^\/(\d{1,12})\/edit$/, (env, id) => renderForm(env, id)],
   [/^\/(\d{1,12})\/history$/, (env, id) => renderHistory(env, id)],
 ];
@@ -38,6 +40,8 @@ export async function renderGames(url, main, ctx) {
     me = await currentPlayer();
   } catch (err) {
     if (ctx.stale()) return;
+    const saved = err.offline && savedDayFor(rest);
+    if (saved) return renderSavedDay({ url, main, ctx }, saved);
     main.replaceChildren(wrap(errorBlock(err, () => renderGames(new URL(location.href), main, ctx))));
     return;
   }
@@ -49,8 +53,13 @@ export async function renderGames(url, main, ctx) {
   if (open) return open(env);
   // Games are private to the group: every other page needs a sign-in, and
   // signing in comes back to the page that was asked for.
+  if (!me) forgetDay(); // the saved game day belongs to whoever was signed in
   if (!me) return renderJoin({ ...env, returnTo: path + url.search });
-  if (rest === "") return renderList(env);
+  return renderSignedIn(env, rest);
+}
+
+function renderSignedIn(env, rest) {
+  if (rest === "") return env.url.searchParams.has("all") ? renderList(env) : renderHome(env);
   if (rest === "/new") return renderForm(env, null);
   if (rest === "/stats") return renderStats(env);
   if (rest === "/me") return renderMe(env);
@@ -59,7 +68,7 @@ export async function renderGames(url, main, ctx) {
     const m = re.exec(rest);
     if (m) return render(env, Number(m[1]));
   }
-  main.innerHTML = `<div class="notfound"><h1>No such games page</h1><p><a href="/games">Go to the games</a></p></div>`;
+  env.main.innerHTML = `<div class="notfound"><h1>No such games page</h1><p><a href="/games">Go to the games</a></p></div>`;
 }
 
 const wrap = (...nodes) => {
@@ -117,6 +126,19 @@ function plannedRowHtml(g) {
     <span class="gmain">
       <span class="gwho">${esc(plural(g.seats.length, "player"))} · planned</span>${map}
     </span></a>${tiLink(g)}</li>`;
+}
+
+// The Games tab opens tonight's game when there is one. /games?all=1 is always the list.
+async function renderHome(env) {
+  try {
+    const { games } = await get("/api/games?status=planned");
+    if (env.ctx.stale()) return;
+    const g = gameToday(games, env.me);
+    if (g) return navigate(dayHref(g.id), { replace: true });
+  } catch {
+    // The list makes the same request and shows the error.
+  }
+  if (!env.ctx.stale()) return renderList(env);
 }
 
 function renderList(env) {
@@ -297,7 +319,8 @@ function wireCreds(main, g) {
 // Edit / History / Restore / Delete, depending on the viewer and the game.
 function addGameActions(acts, g, me) {
   const planned = g.status === "planned";
-  if (g.can_edit && planned) acts.insertAdjacentHTML("beforeend", `<a class="btn btn-primary" href="/games/${g.id}/edit?finish=1">Enter results</a>`);
+  if (planned) acts.insertAdjacentHTML("beforeend", `<a class="btn btn-primary" href="${dayHref(g.id)}">Open game day</a>`);
+  if (g.can_edit && planned) acts.insertAdjacentHTML("beforeend", `<a class="btn" href="/games/${g.id}/edit?finish=1">Enter results</a>`);
   if (g.can_edit) acts.insertAdjacentHTML("beforeend", `<a class="btn${planned ? "" : " btn-primary"}" href="/games/${g.id}/edit">${planned ? "Edit plan" : "Edit game"}</a>`);
   const admin = me?.role === "admin";
   if (admin) acts.insertAdjacentHTML("beforeend", `<a class="btn" href="/games/${g.id}/history">History</a>`);

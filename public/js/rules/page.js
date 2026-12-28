@@ -25,7 +25,8 @@ function sourceList(rules, page) {
   if (!ids.length) return "";
   const item = (id) => {
     const s = rules.source.sources[id];
-    return `<li><b>${esc(id)}</b> ${s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : NO_SOURCE}</li>`;
+    const name = s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : NO_SOURCE;
+    return `<li><b>${esc(id)}</b> ${name}</li>`;
   };
   return `<h2 id="sources">Sources for the notes on this page</h2><ul class="sources">${ids.map(item).join("")}</ul>`;
 }
@@ -41,7 +42,7 @@ export function credits(rules, page) {
 // ── Page ──────────────────────────────────────────────────────────────────
 
 // Cross-links in tirules look like "/R_movement", "R_movement" or "C_units".
-function rewriteLinks(body) {
+export function rewriteLinks(body) {
   for (const a of $$("a[href]", body)) {
     if (a.classList.contains("pn")) continue;
     const href = a.getAttribute("href");
@@ -53,7 +54,7 @@ function rewriteLinks(body) {
 
 // The build leaves citations as empty <sup data-cite="2,5">. The numbers are
 // drawn by CSS from the attribute, so they stay out of the indexed text.
-function citeButtons(body) {
+export function citeButtons(body) {
   for (const sup of $$("sup[data-cite]", body)) {
     const b = document.createElement("button");
     b.className = "cite";
@@ -65,7 +66,8 @@ function citeButtons(body) {
 
 export function showSources(rules, b) {
   const names = b.dataset.cite.split(",").map((id) => rules.source.sources[id]?.name ?? NO_SOURCE);
-  toast(names.join("; "), [["All sources", () => $("#sources")?.scrollIntoView({ block: "center" })]]);
+  const list = $("#sources"); // only on a full rules page
+  toast(names.join("; "), list ? [["All sources", () => list.scrollIntoView({ block: "center" })]] : []);
 }
 
 export function renderPage(view, rules, page, { q, mode, m, anchor, restoreScroll }) {

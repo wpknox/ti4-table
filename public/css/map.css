@@ -121,6 +121,8 @@
 }
 
 /* Player name under the numeral on a planned or played game's map. The halo keeps it readable over tile art. */
+/* Smaller and higher when a player name sits under it. */
+.mapsvg .hex:has(.seat-name) .seat-num { font-size: 12px; transform: translateY(-1px); }
 .mapsvg .seat-name {
   font: 600 4.4px var(--display); font-stretch: 105%; fill: var(--star); text-anchor: middle;
   stroke: var(--void); stroke-width: 1.4px; stroke-linejoin: round; paint-order: stroke;

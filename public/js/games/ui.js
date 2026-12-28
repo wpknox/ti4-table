@@ -67,7 +67,7 @@ export function errorBlock(err, retry) {
 export function tabs(active, me) {
   const t = (key, href, label) => `<a href="${href}"${key === active ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
   return `<nav class="gtabs" aria-label="Games">
-    ${t("list", "/games", "Games")}${t("stats", "/games/stats", "Stats")}
+    ${t("list", "/games?all=1", "Games")}${t("stats", "/games/stats", "Stats")}
     ${me ? t("me", "/games/me", me.name) : t("join", "/games/join", "Sign in")}
     ${me?.role === "admin" ? t("admin", "/games/admin", "Admin") : ""}
   </nav>`;

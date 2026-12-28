@@ -72,7 +72,13 @@ Only guests who have never signed in can be claimed, and each seat only once. A 
 
 Open the game's map, then turn on **Tile numbers** (in **Tile art** if you like) and lay out the tiles to match.
 
-### 5. After the game
+### 5. At the table
+
+On the day of a planned game, the **Games** tab opens **Tonight's game** (until 6 am, for games that run late). Before then, open the plan and tap **Open game day**. It has rules search, the map with player names, and the notes for every faction at the table, yours first.
+
+Open it once with a connection and it keeps working without one, except for the links and the TI Assistant password. **All games** at the bottom goes to the usual list.
+
+### 6. After the game
 
 Open the planned game and tap **Enter results**. If it was in TI Assistant, **Fill from TI Assistant** gets the final scores.
 

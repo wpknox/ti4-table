@@ -55,8 +55,9 @@ export async function loadMapModel(m) {
 // Draws the model with a player name and faction on each labeled seat.
 // `labels` is { [seatNumber]: { name?, faction? } }. Any faction symbol the
 // labels need is loaded first, so the drawing itself stays synchronous.
-export async function drawMapWithLabels(model, labels, title) {
+// `opts` are more renderMapSvg options (view, art, tileIds).
+export async function drawMapWithLabels(model, labels, title, opts = {}) {
   const picked = Object.values(labels).map((l) => l.faction);
   const symbols = { ...model.symbols, ...(await loadSymbols(picked)) };
-  return renderMapSvg(model.parsed, model.report, model.tiles, { title, symbols, seatLabels: labels });
+  return renderMapSvg(model.parsed, model.report, model.tiles, { ...opts, title, symbols, seatLabels: labels });
 }

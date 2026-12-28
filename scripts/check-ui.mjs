@@ -427,10 +427,68 @@ async function run() {
     await page.getByRole("button", { name: "Stop join links" }).waitFor({ timeout: 5000 }).catch(() => {});
   });
 
+  let dayId;
+  await step("Game day", async () => {
+    const { data: { player: admin } } = await apiJson("/api/me");
+    const ids = [admin.id];
+    for (const n of ["Day Two", "Day Three", "Day Four", "Day Five", "Day Six"]) ids.push((await post("/api/players", { name: n })).data.id);
+    const today = await page.evaluate(() => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; });
+    const factions = ["F_letnev", "F_hacan", "F_obsidian", "F_sol", "F_lizix", null];
+    const made = await post("/api/games", {
+      client_id: `ui-day-${Date.now()}`, status: "planned", played_on: today, points_to_win: 10, pok: true, te: true, map_string: map6,
+      ti_assistant_url: "https://ti-assistant.com/en/game/abc123", ti_assistant_password: "day-secret",
+      seats: ids.map((player_id, i) => ({ player_id, faction: factions[i], color: null, seat_index: i, points: 0, is_winner: false, is_speaker_start: i === 1 })),
+    });
+    dayId = made.data?.game?.id ?? made.data?.id;
+    check("Game day: the plan was created", Boolean(dayId), JSON.stringify(made).slice(0, 200));
+
+    await go("/games");
+    // An earlier step also planned a game for today, so either one is right.
+    await page.waitForURL(/\/games\/\d+\/day$/, { timeout: 10000 });
+    check("Games opens tonight's game", true);
+    await go(`/games/${dayId}/day`);
+    await page.waitForSelector(".day-fig svg.mapsvg");
+    check("Your own faction shows first", (await page.locator(".day-faction h3").innerText()) === "The Barony of Letnev");
+    await page.locator(".day-seat").nth(1).click();
+    check("Tapping a seat shows its faction", (await page.locator(".day-faction h3").innerText()) === "The Emirates of Hacan");
+    await page.locator(".day-faction summary", { hasText: "Guild Ships" }).click();
+    check("An ability opens its notes", await page.locator(".day-faction details[open] .note").first().isVisible());
+    await page.locator(".day-faction details[open] .cite").first().click();
+    check("A citation names its source", (await page.locator("#toast").innerText()).length > 5);
+    await page.locator(".day-seat").nth(5).click();
+    check("An unpicked faction says so", /Pick a faction/.test(await page.locator(".day-faction").innerText()));
+    await page.locator('[data-view="art"]').click();
+    await page.waitForSelector(".day-fig .mapsvg.art");
+    await page.locator('[data-view="analysis"]').click();
+    await page.locator(".day-seat").nth(1).click();
+    await page.fill(".day-search input", "retreat");
+    await page.press(".day-search input", "Enter");
+    await page.waitForSelector("a.snippet");
+    await page.goBack();
+    await page.waitForSelector(".day-faction h3");
+    check("Back from the rules keeps the faction", (await page.locator(".day-faction h3").innerText()) === "The Emirates of Hacan");
+    await go("/games?all=1");
+    check("All games still shows the list", (await page.locator("#uplist .grow").count()) > 0);
+
+    // A second tab with the API cut off. Its failed requests are expected, so its console isn't checked.
+    const off = await page.context().newPage();
+    await off.goto(`${BASE}/games/${dayId}/day`);
+    await off.waitForSelector(".day-faction h3");
+    const kept = await off.evaluate(() => localStorage.getItem("ti4table.gameDay"));
+    check("The saved copy has no password", !kept.includes("day-secret"));
+    await off.route("**/api/**", (r) => r.abort());
+    await off.goto(`${BASE}/games`);
+    await off.waitForSelector(".day-saved");
+    const drawn = (sel) => off.waitForSelector(sel, { timeout: 10000 }).then(() => true, () => false);
+    check("Offline: tonight's map still shows", await drawn(".day-fig svg.mapsvg"));
+    check("Offline: the faction notes still show", await drawn(".day-faction details"));
+    await off.close();
+  });
+
   // ── Layout pass ───
   const routes = [
     "/rules", "/rules?q=retreat", "/rules/R_movement", mapUrl(), mapUrl("&view=art"), "/about",
-    "/games", "/games/stats", "/games/new", "/games/me", "/games/admin", `/games/${gameId}`, `/games/${memGameId}`,
+    "/games?all=1", `/games/${dayId}/day`, "/games/stats", "/games/new", "/games/me", "/games/admin", `/games/${gameId}`, `/games/${memGameId}`,
   ];
   for (const vp of [PHONE, DESKTOP]) {
     for (const scheme of ["dark", "light"]) {

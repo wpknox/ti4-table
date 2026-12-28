@@ -5,7 +5,7 @@
 //
 // Bump VERSION when the precache list changes. API calls are never cached.
 
-const VERSION = "v17";
+const VERSION = "v18";
 const CACHE = `ti4table-${VERSION}`;
 const PRECACHE = [
   "/",
@@ -26,6 +26,7 @@ const PRECACHE = [
   "/js/rules/suggest.js",
   "/js/games/api.js",
   "/js/games/view.js",
+  "/js/games/day.js",
   "/js/games/form.js",
   "/js/games/form-state.js",
   "/js/games/form-html.js",
