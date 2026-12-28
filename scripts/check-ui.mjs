@@ -115,6 +115,17 @@ async function run() {
     check("Heading is Movement", (await page.locator(".rbody h1").first().innerText()).trim() === "Movement");
   });
 
+  await step("Rules sources", async () => {
+    await go("/rules/F_hacan");
+    await page.waitForSelector(".rbody .cite");
+    await page.locator('.rbody .cite[data-cite="2"]').first().click();
+    check("Tapping a citation names its source", (await page.locator("#toast").innerText()).includes("BoardGameGeek"));
+    check("Sources are listed under the page", (await page.locator(".sources li").count()) > 1);
+    await go("/rules/search?q=gravity%20rift%20can%20affect%20the%20same%20ship");
+    await page.waitForSelector("a.snippet");
+    check("A struck-out rule is labeled in results", (await page.locator(".snippet .wo").count()) > 0);
+  });
+
   await step("Map", async () => {
     await go(mapUrl());
     await page.waitForSelector("svg.mapsvg", { timeout: 15000 });

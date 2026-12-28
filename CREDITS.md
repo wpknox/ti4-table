@@ -23,7 +23,7 @@ Source: [ESA/Hubble, heic1214a](https://esahubble.org/images/heic1214a/). Licens
 
 ## Rules text
 
-Rules text comes from [tirules-search](https://github.com/wpknox/tirules-search), a fork of [dangothemango/tirules](https://github.com/dangothemango/tirules) by dangothemango and BradleyΣ. The highlighted rulings are official rulings from Dane (the rules designer's team), not part of the Living Rules Reference. *Twilight Imperium* is © Fantasy Flight Games. This site isn't affiliated with them.
+Rules text comes from [dangothemango/tirules](https://github.com/dangothemango/tirules) by dangothemango and BradleyΣ. Notes marked with small numbers aren't part of the Living Rules Reference; the numbers say where each one comes from. *Twilight Imperium* is © Fantasy Flight Games. This site isn't affiliated with them.
 
 The rules content is GPL-3.0, so this repository is GPL-3.0.
 

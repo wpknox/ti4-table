@@ -2,14 +2,14 @@
 
 TI4 Table: a website for a group that plays Twilight Imperium 4 together. Three sections, phone-first:
 
-1. **Rules**: search the Living Rules Reference plus Dane's official rulings. Works offline and installs to the home screen. *(built)*
+1. **Rules**: search the Living Rules Reference plus sourced notes on tricky cases. Works offline and installs to the home screen. *(built)*
 2. **Map**: paste a map string and get a plain-English report on each seat's fairness. *(planned: `docs/plans/m2-map-analyzer.md`)*
 3. **Games**: a shared log of the group's games, with stats. Friends sign in to add games. *(planned: `docs/plans/m3-games.md`)*
 4. Stretch: **Ask**, plain-English rules questions answered with links to the exact paragraph. *(planned: `docs/plans/m4-ask.md`)*
 
 The sibling repo `../ti4` is the TI4 Rules Drawer browser extension, which overlays the same rules onto ti-assistant.com. This site started from its code, so the two share search logic by copy, not by import.
 
-Rules content comes from [tirules-search](https://github.com/wpknox/tirules-search) (the owner's fork of dangothemango/tirules, carrying Dane's rulings as `<span class="ruling">`). That content is GPL-3.0, so this repo is GPL-3.0.
+Rules content comes from [tirules](https://github.com/dangothemango/tirules). Notes cite numbered sources (`<sup>2,5</sup>`, `*` = none found); the build moves the numbers into `data-cite` so they stay out of the indexed text. The browser extension still uses the owner's fork, tirules-search. That content is GPL-3.0, so this repo is GPL-3.0.
 
 ## Layout
 
@@ -30,7 +30,7 @@ public/                  Everything served. Cloudflare Pages output dir. No buil
   manifest.webmanifest
 functions/               Cloudflare Pages Functions (/api/*), from milestone 3
 scripts/
-  build-rules.mjs        tirules-search PHP pages -> public/data/rules.json
+  build-rules.mjs        tirules PHP pages -> public/data/rules.json
   serve.mjs              Dev server with SPA fallback (like Pages)
 docs/plans/              One plan per milestone. Subagents work from these.
 docs/research/           Findings that plans depend on (data sources, licenses)
@@ -40,7 +40,7 @@ docs/research/           Findings that plans depend on (data sources, licenses)
 
 ```bash
 node scripts/serve.mjs                          # http://localhost:8787 (service worker is off on localhost)
-node scripts/build-rules.mjs ../ti4-rules/tirules   # or TIRULES_DIR=…; default ../tirules-search
+node scripts/build-rules.mjs ../ti4-rules/tirules-upstream   # or TIRULES_DIR=…; default ../tirules
 ```
 
 ```bash

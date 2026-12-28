@@ -12,11 +12,28 @@ const MAX_RECENT_PAGES = 8;
 // the key handler in view.js can read and reset it.
 export const state = { marks: [], active: -1, page: null, query: undefined };
 
-export function credits(rules) {
+const NO_SOURCE = "No source found for this note";
+
+// Source ids a page's notes cite, in number order, "*" (no source) last.
+function citedOn(page) {
+  const ids = new Set([...page.html.matchAll(/data-cite="([^"]*)"/g)].flatMap((m) => m[1].split(",")));
+  return [...ids].sort((a, b) => (a === "*") - (b === "*") || a - b);
+}
+
+function sourceList(rules, page) {
+  const ids = citedOn(page);
+  if (!ids.length) return "";
+  const item = (id) => {
+    const s = rules.source.sources[id];
+    return `<li><b>${esc(id)}</b> ${s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : NO_SOURCE}</li>`;
+  };
+  return `<h2 id="sources">Sources for the notes on this page</h2><ul class="sources">${ids.map(item).join("")}</ul>`;
+}
+
+export function credits(rules, page) {
   return `<footer class="credits">
-    <p><span class="ruling">Highlighted like this</span> is an official ruling from Dane (the rules designer’s team), not part of the Living Rules Reference.</p>
-    <p>Rules text from <a href="${esc(rules.source.repo)}" target="_blank" rel="noopener">tirules-search</a> (${esc(rules.source.commit)}),
-      a fork of <a href="https://github.com/dangothemango/tirules" target="_blank" rel="noopener">dangothemango/tirules</a> by dangothemango and BradleyΣ.
+    ${page ? sourceList(rules, page) : ""}
+    <p>Rules text from <a href="${esc(rules.source.repo)}" target="_blank" rel="noopener">tirules</a>, last changed ${esc(rules.source.date)} (${esc(rules.source.commit)}), by dangothemango and BradleyΣ.
       <i>Twilight Imperium</i> is © Fantasy Flight Games. This site isn’t affiliated with them.</p>
   </footer>`;
 }
@@ -32,6 +49,23 @@ function rewriteLinks(body) {
     if (link) a.setAttribute("href", `/rules/${link[1]}${link[2] ?? ""}`);
     else if (/^https?:/.test(href)) Object.assign(a, { target: "_blank", rel: "noopener" });
   }
+}
+
+// The build leaves citations as empty <sup data-cite="2,5">. The numbers are
+// drawn by CSS from the attribute, so they stay out of the indexed text.
+function citeButtons(body) {
+  for (const sup of $$("sup[data-cite]", body)) {
+    const b = document.createElement("button");
+    b.className = "cite";
+    b.dataset.cite = sup.dataset.cite;
+    b.setAttribute("aria-label", sup.dataset.cite === "*" ? NO_SOURCE : `Sources ${sup.dataset.cite}`);
+    sup.replaceWith(b);
+  }
+}
+
+export function showSources(rules, b) {
+  const names = b.dataset.cite.split(",").map((id) => rules.source.sources[id]?.name ?? NO_SOURCE);
+  toast(names.join("; "), [["All sources", () => $("#sources")?.scrollIntoView({ block: "center" })]]);
 }
 
 export function renderPage(view, rules, page, { q, mode, m, anchor, restoreScroll }) {
@@ -50,7 +84,7 @@ export function renderPage(view, rules, page, { q, mode, m, anchor, restoreScrol
         <button class="icon-btn" data-act="larger" aria-label="Larger text" title="Larger text">A+</button>
       </div>
       <div class="rbody"></div>
-      ${credits(rules)}
+      ${credits(rules, page)}
     </article>`;
   const body = $(".rbody", view);
   body.innerHTML = page.html;
@@ -59,6 +93,7 @@ export function renderPage(view, rules, page, { q, mode, m, anchor, restoreScrol
   if (page.number) $(":scope > header", body)?.setAttribute("data-num", page.number);
 
   rewriteLinks(body);
+  citeButtons(body);
 
   const cq = q && compileQuery(q, mode ?? "phrase");
   if (cq) {

@@ -14,7 +14,7 @@ import { symbolSlot, hydrateSymbols } from "../factions.js";
 import { loadRules, suggest, isRuleNumber } from "./data.js";
 import { pageUrl, searchUrl } from "./urls.js";
 import { renderResults } from "./results.js";
-import { state, credits, renderPage, setActiveMatch, clearHighlights, shareParagraph } from "./page.js";
+import { state, credits, renderPage, setActiveMatch, clearHighlights, shareParagraph, showSources } from "./page.js";
 import { sg, hideSuggest, renderSuggest, suggestionUrl } from "./suggest.js";
 
 const MAX_RECENT_SEARCHES = 12;
@@ -152,7 +152,7 @@ function renderHome(view, rules) {
 
   view.innerHTML = `
     <div class="home">
-      <p class="lede">The Living Rules Reference with Dane’s official rulings.
+      <p class="lede">The Living Rules Reference, plus notes on tricky cases with their sources.
         Type a rule number like <button class="inline-try" data-try="58.3">58.3</button>,
         a term like <button class="inline-try" data-try="sustain damage">sustain damage</button>,
         or a question like <button class="inline-try" data-try="can I retreat into an empty system">can I retreat into an empty system</button>.</p>
@@ -281,6 +281,7 @@ function wire(shell) {
       e.preventDefault();
       return shareParagraph(t);
     }
+    if (t.dataset.cite) return showSources(loaded.rules, t);
     if (t.dataset.try) {
       input.value = t.dataset.try;
       return runSearch(t.dataset.try);

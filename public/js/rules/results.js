@@ -1,7 +1,7 @@
 // The Results section: search result list, snippets and the labels around them.
 
 import { esc, plural } from "../lib.js";
-import { search, compileQuery, placeAt } from "./data.js";
+import { search, compileQuery, placeAt, isOld } from "./data.js";
 import { pageUrl, searchUrl } from "./urls.js";
 
 const SNIPPETS_SHOWN = 3;
@@ -42,7 +42,7 @@ function placeLabel(page, pos) {
   const { section, anchor } = placeAt(page, pos);
   const num = anchor && /^\d/.test(anchor.id) ? anchor.id : "";
   const sec = section && !/^Rules Reference$/i.test(section) ? section : "";
-  return { num, sec };
+  return { num, sec, old: isOld(page, pos) };
 }
 
 // A link to switch between exact-phrase and separate-words search, when that makes sense.
@@ -56,11 +56,12 @@ function otherModeLink(q, cq, mode) {
   return mode ? `<a class="link" href="${esc(searchUrl(q))}">Back to exact phrase</a>` : "";
 }
 
-function whereHtml({ num, sec }) {
-  if (!num && !sec) return "";
+function whereHtml({ num, sec, old }) {
+  if (!num && !sec && !old) return "";
   const n = num ? `<span class="wn">${esc(num)}</span>` : "";
   const c = sec ? `<span class="ws">${esc(sec)}</span>` : "";
-  return `<span class="where">${n}${c}</span>`;
+  const o = old ? `<span class="wo">No longer applies</span>` : "";
+  return `<span class="where">${n}${c}${o}</span>`;
 }
 
 export function renderResults(view, rules, q, mode) {

@@ -1,6 +1,6 @@
 // Rules data: loading, paragraph numbering, the search index, and search.
 //
-// rules.json holds each page's HTML as written in tirules-search. On load we
+// rules.json holds each page's HTML as written in tirules. On load we
 // parse every page once, give each numbered paragraph a real link (58.3a,
 // "guild-ships-2"), and index the text. Rendering uses that same annotated
 // HTML, so offsets computed here line up with the DOM on screen: that's what
@@ -192,6 +192,12 @@ function index(data) {
       return null;
     };
 
+    // Superseded text: struck-out rules, and notes on old versions of a card.
+    // Search results label it, because a snippet can't show the styling.
+    page.old = nodes.flatMap((n, i) =>
+      n.parentElement?.closest("del, li.removed") ? [[starts[i], starts[i] + n.nodeValue.length]] : [],
+    );
+
     page.headings = [];
     for (const h of root.querySelectorAll("h2")) {
       const at = firstAt(h);
@@ -227,6 +233,8 @@ function index(data) {
   }
   return data;
 }
+
+export const isOld = (page, pos) => page.old.some(([s, e]) => pos >= s && pos < e);
 
 // The section (heading) and nearest numbered paragraph at a text offset.
 export function placeAt(page, pos) {

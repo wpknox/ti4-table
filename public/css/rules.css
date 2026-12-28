@@ -268,15 +268,28 @@ mark.current { background: var(--current); color: var(--mark-ink); box-shadow: 0
   border-radius: 2px;
 }
 
-.ruling {
-  color: var(--ruling-ink);
-  background: var(--ruling-bg);
-  box-shadow: inset 3px 0 0 var(--resource);
-  padding: 0.1em 0.35em 0.1em 0.55em;
-  border-radius: 2px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+/* A note's citation: "2,5", or "*" when nobody has found a source. */
+.cite {
+  margin: -0.6em -0.1em;
+  padding: 0.6em 0.4em;
+  font: 600 0.72em/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.4em;
+  color: var(--dust);
 }
+.cite::after { content: attr(data-cite); }
+.cite:hover { color: var(--influence); }
+
+/* Replaced or removed cards, and rules a later ruling struck out. */
+.rbody .removed, .rbody .removed a, .rbody del { color: var(--dust); }
+.rbody h2.removed, .rbody li.removed { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rbody li.removed > .pn { text-decoration: none; }
+.snippet .wo { margin-left: 8px; color: var(--warn); }
+.snippet .wo:first-child { margin-left: 0; }
+
+/* Card headings link to the card's text on the wiki. */
+.rbody article > h2 a { color: inherit; text-decoration: underline dotted var(--dust) 1px; }
+.rbody article > h2 a:hover { text-decoration-color: var(--influence); }
 
 .credits {
   margin-top: 48px;
@@ -286,6 +299,10 @@ mark.current { background: var(--current); color: var(--mark-ink); box-shadow: 0
   color: var(--dust);
 }
 .credits p { margin: 0 0 8px; }
+.credits h2 { margin: 0 0 6px; font: 600 var(--t-s)/1.3 var(--display); color: var(--star); }
+.sources { list-style: none; margin: 0 0 16px; padding: 0; }
+.sources li { display: flex; gap: 10px; padding: 3px 0; }
+.sources b { flex: none; width: 1.6em; font-family: var(--display); }
 
 /* ── Match bar ────────────────────────────────────────────────────────── */
 

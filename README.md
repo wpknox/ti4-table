@@ -13,7 +13,7 @@ A phone-friendly companion site for a group that plays *Twilight Imperium 4*.
 | **Games** | Built |
 | **Ask** | Planned |
 
-- **Rules:** search the Living Rules Reference, with Dane's official rulings highlighted.
+- **Rules:** search the Living Rules Reference, with notes on tricky cases. Tap a note's small numbers to see where it comes from.
   - Type a rule number (`58.3`), a term (`sustain damage`), shorthand (`AFB`), or a whole question (`can I retreat into an empty system`).
   - Tap any paragraph number to copy or share a link straight to it.
   - Works offline once it's installed.
@@ -126,17 +126,17 @@ Later deploys run `npx wrangler d1 migrations apply ti4-table --remote` (it appl
 
 ## Updating the rules
 
-Rules come from a local clone of [tirules-search](https://github.com/wpknox/tirules-search):
+Rules come from a local clone of [tirules](https://github.com/dangothemango/tirules):
 
 ```bash
-node scripts/build-rules.mjs path/to/tirules-search   # or set TIRULES_DIR
+node scripts/build-rules.mjs path/to/tirules   # or set TIRULES_DIR
 ```
 
 ## Credits and license
 
 Full credits are in [`CREDITS.md`](CREDITS.md). In short:
 
-- **Rules text:** [tirules-search](https://github.com/wpknox/tirules-search), a fork of [dangothemango/tirules](https://github.com/dangothemango/tirules) by dangothemango and BradleyΣ, with Dane's rulings. It's GPL-3.0, so this project is GPL-3.0 too (see `LICENSE`).
+- **Rules text:** [dangothemango/tirules](https://github.com/dangothemango/tirules) by dangothemango and BradleyΣ. It's GPL-3.0, so this project is GPL-3.0 too (see `LICENSE`).
 - **Map tile data:** converted from the [TI4 Tabletop Playground mod](https://github.com/darrellanderson/TI4-TTPG-TS) and cross-checked against [AsyncTI4](https://github.com/AsyncTI4/TI4_map_generator_bot), which also supplied the legendary planet ability text. Both are under the Unlicense, which covers their code and data but not their art. Details are in `docs/research/tile-data.md`.
 - **Faction symbols and tile images:** artwork © Fantasy Flight Games, used under the Asmodee fan content policy for a free, non-commercial fan site. The art will be removed promptly if its owner asks.
 - **TI Assistant and Milty draft:** games link to [TI Assistant](https://ti-assistant.com) and [Milty draft](https://milty.shenanigans.be), and the game form reads a TI Assistant game you point it at. No code from either is used.

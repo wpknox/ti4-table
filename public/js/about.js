@@ -26,7 +26,7 @@ export function renderAbout(url, main) {
     <p>Source: ${ext("https://esahubble.org/images/heic1214a/", "ESA/Hubble, heic1214a")}. License: ${ext("https://creativecommons.org/licenses/by/4.0/", "Creative Commons Attribution 4.0 International")}, per the ${ext("https://esahubble.org/copyright/", "ESA/Hubble copyright page")}. Darkened and cropped.</p>
 
     <h2>Rules text</h2>
-    <p>Rules text comes from ${ext("https://github.com/wpknox/tirules-search", "tirules-search")}, a fork of ${ext("https://github.com/dangothemango/tirules", "dangothemango/tirules")} by dangothemango and BradleyΣ. The highlighted rulings are official rulings from Dane (the rules designer’s team), not part of the Living Rules Reference. <i>Twilight Imperium</i> is © Fantasy Flight Games. This site isn’t affiliated with them.</p>
+    <p>Rules text comes from ${ext("https://github.com/dangothemango/tirules", "dangothemango/tirules")} by dangothemango and BradleyΣ. Notes marked with small numbers aren’t part of the Living Rules Reference; the numbers say where each one comes from. <i>Twilight Imperium</i> is © Fantasy Flight Games. This site isn’t affiliated with them.</p>
     <p>The rules content is GPL-3.0, so this site’s code is GPL-3.0.</p>
 
     <h2>Map tile data</h2>
